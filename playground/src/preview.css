@@ -1,0 +1,104 @@
+:root {
+  --page: #0c0d10;
+  --panel: #14151a;
+  --line: #26282e;
+  --text: #f2f3f5;
+  --soft: #9a9da6;
+  color-scheme: dark;
+}
+
+:root[data-mode='light'] {
+  --page: #f3f4f6;
+  --panel: #ffffff;
+  --line: #e2e4e9;
+  --text: #14161b;
+  --soft: #60646e;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.5 Inter, system-ui, 'Segoe UI', sans-serif;
+}
+
+.dapp {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.dapp header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.dapp section {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.dapp h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+.dapp dl {
+  margin: 0 0 16px;
+}
+
+.dapp dl div {
+  display: flex;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dapp dt {
+  width: 110px;
+  flex-shrink: 0;
+  color: var(--soft);
+}
+
+.dapp dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dapp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dapp-actions button,
+.dapp-own {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dapp-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,0 +1,69 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Tag matches the version in package.json
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json $VERSION"
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm bundle
+
+      - name: Committed dist is up to date
+        run: |
+          if ! git diff --quiet -- 'dist/*.js' 'dist/*.cjs' dist/styles.css; then
+            echo "::error::dist/ is older than src/. Run pnpm bundle, commit dist/ and move the tag."
+            exit 1
+          fi
+
+      - name: Pack
+        id: pack
+        run: echo "file=$(npm pack --silent | tail -n 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.pack.outputs.file }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "Release $GITHUB_REF_NAME exists already"
+            exit 0
+          fi
+          awk -v heading="## ${GITHUB_REF_NAME#v}" '$0 == heading { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$GITHUB_REF_NAME" "$FILE" --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+
+      - name: Publish to npm
+        env:
+          FILE: ${{ steps.pack.outputs.file }}
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if npm view "lightwallet-kit@$VERSION" version >/dev/null 2>&1; then
+            echo "::notice::lightwallet-kit@$VERSION is already on npm"
+          elif [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm publish "$FILE" --access public
+          else
+            echo "::notice::Not published to npm. Run npm publish yourself, or add the NPM_TOKEN secret."
+          fi
