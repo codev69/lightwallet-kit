@@ -8,6 +8,55 @@ export function detectMobile(): boolean {
   return Boolean(userAgentData?.mobile) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 }
 
+export type InAppBrowser = 'known' | 'unknown'
+
+const userAgent = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent || '')
+
+const LINE = /\bLine\//i
+const KAKAOTALK = /KAKAOTALK/i
+const WECHAT = /MicroMessenger/i
+const FACEBOOK = /\bFB[\w_]+\/|FBAN|FBAV|FB_IAB|IABMV\//i
+const KNOWN_APPS =
+  /\bLine\/|KAKAOTALK|MicroMessenger|\bFB[\w_]+\/|FBAN|FBAV|FB_IAB|IABMV\/|Instagram|Barcelona|musical_ly|Bytedance|TikTok|Snapchat|\bTwitter|LinkedInApp|Pinterest\/|\bReddit\/|\b(?:WAiOS|WA4A)\/|\bGSA\/|Telegram|Viber|Discord|Zalo|Weibo/i
+const WEB_VIEW = /Android.*; ?wv\)|iP(?:hone|ad|od)(?!.*Safari\/)/i
+const TELEGRAM_GLOBALS = ['TelegramWebview', 'TelegramWebviewProxy', 'TelegramWebviewProxyProto']
+
+const isHomeScreenApp = () =>
+  Boolean((navigator as Navigator & { standalone?: boolean }).standalone) ||
+  window.matchMedia?.('(display-mode: standalone)').matches
+
+/** Whether the page is open inside another app. Those browsers do not pass wallet links on to the wallet app. */
+export function detectInAppBrowser(ua?: string): InAppBrowser | null {
+  const text = ua ?? userAgent()
+  if (KNOWN_APPS.test(text)) return 'known'
+  if (ua === undefined && typeof window !== 'undefined') {
+    if (TELEGRAM_GLOBALS.some((name) => name in window)) return 'known'
+    if (isHomeScreenApp()) return null
+  }
+  return WEB_VIEW.test(text) ? 'unknown' : null
+}
+
+/** Link that opens `url` in the phone's own browser from inside another app, or null when that app allows none. */
+export function externalBrowserLink(url: string, ua: string = userAgent()): string | null {
+  const encoded = encodeURIComponent(url)
+  if (LINE.test(ua)) {
+    const link = new URL(url)
+    if (link.searchParams.has('openExternalBrowser')) return null
+    link.search += `${link.search ? '&' : '?'}openExternalBrowser=1`
+    return link.href
+  }
+  if (KAKAOTALK.test(ua)) return `kakaotalk://web/openExternal?url=${encoded}`
+  if (WECHAT.test(ua)) return null
+  if (/Android/i.test(ua)) {
+    const [scheme, address] = url.split(/:\/\/(.*)/s)
+    return `intent://${address}#Intent;scheme=${scheme};action=android.intent.action.VIEW;S.browser_fallback_url=${encoded};end`
+  }
+  if (/Barcelona/i.test(ua)) return `barcelona://extbrowser/?url=${encoded}`
+  if (/Instagram/i.test(ua)) return `instagram://extbrowser/?url=${encoded}`
+  if (FACEBOOK.test(ua) || /\bTwitter|Snapchat/i.test(ua)) return null
+  return url.replace(/^http/, 'x-safari-http')
+}
+
 interface ErrorLike {
   code?: number | string
   name?: string

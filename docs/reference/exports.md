@@ -25,6 +25,8 @@
 | `avatarStyle(address)` | A `style` object with the color circle of an address |
 | `copyText(text)` | Copies the text. A promise of `true` or `false` |
 | `detectMobile()` | `true` on phones and tablets. Always `false` on the server |
+| `detectInAppBrowser(userAgent?)` | `'known'` inside a known chat or social app, `'unknown'` inside any other app, `null` in a normal browser |
+| `externalBrowserLink(url, userAgent?)` | A link that opens the page in the phone's own browser from [inside another app](../guides/phones-and-qr-code.md#links-shared-in-chat-apps), or `null` when that app allows none |
 | `resolveWallets(list?)` | Full wallet entries for a `wallets` list |
 | `walletByRdns(rdns, list?)` | The wallet with this EIP-6963 name, or `null` |
 | `detectInjectedWallet(provider, list?)` | The wallet behind a provider such as `window.ethereum` |
@@ -62,7 +64,7 @@ This entry has no React in it, so you can use it in server code. It exports `cre
 | For | Types |
 | --- | --- |
 | Provider | `LightWalletProviderProps`, `LightWalletOptions`, `LightWalletSetup`, `ConnectInfo`, `ExplorerInfo`, `WelcomeContent`, `LightWalletLabels` |
-| Wallets | `WalletOption`, `CustomWallet`, `WalletEntry`, `BuiltInWalletId`, `InjectedProvider` |
+| Wallets | `WalletOption`, `CustomWallet`, `WalletEntry`, `BuiltInWalletId`, `InjectedProvider`, `InAppBrowser` |
 | Theme | `LightWalletTheme`, `LightWalletThemeColors`, `ThemeMode` |
 | Button and QR code | `ConnectButtonProps`, `ConnectButtonCustomProps`, `ConnectButtonState`, `QrCodeProps` |
 | Hooks | `WalletAccountState`, `WalletBalanceState`, `WalletNetworkState`, `WalletThemeState`, `LightWalletContextValue`, `WalletModalView` |

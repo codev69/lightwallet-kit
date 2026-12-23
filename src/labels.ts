@@ -43,6 +43,13 @@ export const LABELS = {
   linkCopied: 'Link copied',
   openWalletApp: 'Open wallet app',
 
+  leaveTitle: 'Open this page in your browser',
+  leaveText: 'Wallet apps cannot be opened from inside this app.',
+  openBrowser: 'Open browser',
+  leaveHelp: 'Nothing happened? Tap ⋯ or ⋮ and choose “Open in browser”, or paste the link in Chrome or Safari.',
+  leaveManually: 'Tap ⋯ or ⋮ and choose “Open in browser”, or paste the link in Chrome or Safari.',
+  showWallets: 'Show wallets anyway',
+
   getTitle: 'Get a Wallet',
   getText: 'Install a wallet, then come back and reload this page.',
   noWalletFound: 'No wallet found',

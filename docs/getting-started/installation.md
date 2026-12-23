@@ -26,11 +26,11 @@ yarn add lightwallet-kit wagmi@2 viem@2 @tanstack/react-query@5
 Put the repository and a version tag in place of the package name:
 
 ```bash
-pnpm add github:codev69/lightwallet-kit#v0.1.1 wagmi@2 viem@2 @tanstack/react-query@5
+pnpm add github:codev69/lightwallet-kit#v0.1.2 wagmi@2 viem@2 @tanstack/react-query@5
 ```
 
 ```bash
-npm install github:codev69/lightwallet-kit#v0.1.1 wagmi@2 viem@2 @tanstack/react-query@5 --allow-git=root
+npm install github:codev69/lightwallet-kit#v0.1.2 wagmi@2 viem@2 @tanstack/react-query@5 --allow-git=root
 ```
 
 npm 12 and newer block GitHub packages unless you allow them. To avoid typing the flag on every install, add a file named `.npmrc` next to your `package.json` with this line:

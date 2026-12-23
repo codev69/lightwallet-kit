@@ -529,6 +529,10 @@
   gap: 8px;
 }
 
+.lwk-card .lwk-list--after {
+  margin-top: 16px;
+}
+
 .lwk-card .lwk-footer {
   display: flex;
   flex-wrap: wrap;

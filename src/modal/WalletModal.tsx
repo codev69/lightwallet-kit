@@ -6,18 +6,19 @@ import { useLightWallet } from '../context'
 import { useWalletAccount, useWalletTheme } from '../hooks'
 import { Icon } from '../icons/Icon'
 import type { LightWalletContextValue, WalletModalView } from '../types'
-import { detectMobile, withConnectParam } from '../utils'
+import { detectInAppBrowser, detectMobile, withConnectParam } from '../utils'
 import { Account } from './Account'
 import { Connecting } from './Connecting'
 import { GetWallet } from './GetWallet'
 import { Guide } from './Guide'
+import { LeaveApp } from './LeaveApp'
 import { Networks } from './Networks'
 import { OpenInWallet } from './OpenInWallet'
 import { ScanCode } from './ScanCode'
 import { useConnectFlow } from './useConnectFlow'
 import { useDialog } from './useDialog'
 import { useWalletChoices } from './useWalletChoices'
-import { WalletList } from './WalletList'
+import { WalletList, WalletRow } from './WalletList'
 
 type Route = 'home' | 'guide' | 'scan' | 'get' | 'networks'
 
@@ -100,6 +101,7 @@ export function WalletModal({ isClosing }: { isClosing: boolean }) {
   const titleId = useId()
 
   const [isMobile] = useState(detectMobile)
+  const [inApp, setInApp] = useState(() => detectInAppBrowser())
   const [pageUrl] = useState(() => withConnectParam(window.location.href))
   const onlyWallet = isMobile && installed.length === 1 ? installed[0] : null
   const [routes, setRoutes] = useState<Route[]>(() =>
@@ -175,6 +177,19 @@ export function WalletModal({ isClosing }: { isClosing: boolean }) {
         onUsePhone={canScan ? () => go('scan') : null}
         onGetWallet={isMobile ? null : goToGetWallet}
       />
+    )
+  } else if (isMobile && inApp && linkable.length > 0) {
+    viewKey = 'leave'
+    content = (
+      <LeaveApp pageUrl={pageUrl} onShowWallets={inApp === 'unknown' ? () => setInApp(null) : null}>
+        {others.length > 0 ? (
+          <div className="lwk-list lwk-list--after">
+            {others.map((choice) => (
+              <WalletRow key={choice.key} choice={choice} onSelect={(next) => void connect(next)} />
+            ))}
+          </div>
+        ) : null}
+      </LeaveApp>
     )
   } else if (isMobile && linkable.length + others.length > 0) {
     viewKey = 'open'

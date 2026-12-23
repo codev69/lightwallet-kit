@@ -1,7 +1,7 @@
 import * as react from 'react';
 import { ReactNode, CSSProperties } from 'react';
-import { e as LightWalletProviderProps, b as LightWalletContextValue, T as ThemeMode, B as BuiltInWalletId, W as WalletEntry, I as InjectedProvider, j as WalletOption, c as LightWalletLabels } from './types-CcpTV5x4.cjs';
-export { C as ConnectInfo, a as CustomWallet, E as ExplorerInfo, L as LABELS, d as LightWalletOptions, f as LightWalletSetup, g as LightWalletTheme, h as LightWalletThemeColors, i as WalletModalView, k as WelcomeContent } from './types-CcpTV5x4.cjs';
+import { e as LightWalletProviderProps, b as LightWalletContextValue, T as ThemeMode, B as BuiltInWalletId, W as WalletEntry, I as InjectedProvider, j as WalletOption, c as LightWalletLabels } from './types-DhKpNn2w.cjs';
+export { C as ConnectInfo, a as CustomWallet, E as ExplorerInfo, L as LABELS, d as LightWalletOptions, f as LightWalletSetup, g as LightWalletTheme, h as LightWalletThemeColors, i as WalletModalView, k as WelcomeContent } from './types-DhKpNn2w.cjs';
 import { Address, Chain } from 'viem';
 import { Connector } from 'wagmi';
 import '@tanstack/react-query';
@@ -112,6 +112,11 @@ declare function orderInstalled<T extends {
 }>(items: T[], list: WalletEntry[], showOthers: boolean): T[];
 
 declare function detectMobile(): boolean;
+type InAppBrowser = 'known' | 'unknown';
+/** Whether the page is open inside another app. Those browsers do not pass wallet links on to the wallet app. */
+declare function detectInAppBrowser(ua?: string): InAppBrowser | null;
+/** Link that opens `url` in the phone's own browser from inside another app, or null when that app allows none. */
+declare function externalBrowserLink(url: string, ua?: string): string | null;
 declare function errorMessage(error: unknown, labels?: LightWalletLabels): string;
 declare function copyText(text: string): Promise<boolean>;
 declare function formatBalance(balance: {
@@ -131,5 +136,5 @@ declare const WALLET_ICONS: {
 };
 declare const CHAIN_ICONS: Record<number, string>;
 
-export { BuiltInWalletId, CHAIN_ICONS, ConnectButton, ConnectButtonCustom, DEFAULT_WALLETS, InjectedProvider, LightWalletContextValue, LightWalletLabels, LightWalletProvider, LightWalletProviderProps, QrCode, ThemeMode, WALLETS, WALLET_ICONS, WalletEntry, WalletOption, avatarStyle, copyText, detectInjectedWallet, detectMobile, errorMessage, formatBalance, orderInstalled, resolveWallets, shortAddress, useLightWallet, useWalletAccount, useWalletBalance, useWalletModal, useWalletNetwork, useWalletTheme, walletByRdns };
-export type { ConnectButtonCustomProps, ConnectButtonProps, ConnectButtonState, QrCodeProps, WalletAccountState, WalletBalanceState, WalletNetworkState, WalletThemeState };
+export { BuiltInWalletId, CHAIN_ICONS, ConnectButton, ConnectButtonCustom, DEFAULT_WALLETS, InjectedProvider, LightWalletContextValue, LightWalletLabels, LightWalletProvider, LightWalletProviderProps, QrCode, ThemeMode, WALLETS, WALLET_ICONS, WalletEntry, WalletOption, avatarStyle, copyText, detectInAppBrowser, detectInjectedWallet, detectMobile, errorMessage, externalBrowserLink, formatBalance, orderInstalled, resolveWallets, shortAddress, useLightWallet, useWalletAccount, useWalletBalance, useWalletModal, useWalletNetwork, useWalletTheme, walletByRdns };
+export type { ConnectButtonCustomProps, ConnectButtonProps, ConnectButtonState, InAppBrowser, QrCodeProps, WalletAccountState, WalletBalanceState, WalletNetworkState, WalletThemeState };

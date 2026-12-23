@@ -102,6 +102,17 @@ The texts of the welcome screen can also be set with [`welcome`](welcome-screen.
 | `linkCopied` | Link copied |
 | `openWalletApp` | Open wallet app |
 
+**Inside a chat or social app**
+
+| Name | English text |
+| --- | --- |
+| `leaveTitle` | Open this page in your browser |
+| `leaveText` | Wallet apps cannot be opened from inside this app. |
+| `openBrowser` | Open browser |
+| `leaveHelp` | Nothing happened? Tap ⋯ or ⋮ and choose “Open in browser”, or paste the link in Chrome or Safari. |
+| `leaveManually` | Tap ⋯ or ⋮ and choose “Open in browser”, or paste the link in Chrome or Safari. |
+| `showWallets` | Show wallets anyway |
+
 **Get a wallet**
 
 | Name | English text |

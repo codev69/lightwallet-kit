@@ -14,6 +14,7 @@
 | A change to `chains` or `rpcUrls` does nothing | Reload the page. They are read once |
 | Contract reads fail or are slow | A public endpoint may be busy. Set [your own](networks-and-rpc.md) |
 | Contract reads use the wrong network | Pass `chainId` to the wagmi hook |
+| On a phone, a wallet link opens the wallet's website and not the app | The page is open inside a chat or social app. Update the package, and see [Links shared in chat apps](phones-and-qr-code.md#links-shared-in-chat-apps) |
 | The QR code is missing | It shows on computers only, and needs a wallet with a `deepLink` |
 | The phone does not open the page from the QR code | Phones cannot open `localhost`, see [Phones and the QR code](phones-and-qr-code.md) |
 | Next.js reports a hydration mismatch with your own config | Set `ssr: true` in the config |

@@ -44,7 +44,7 @@ const EXPORTS = [
   'LightWalletProvider', 'ConnectButton', 'ConnectButtonCustom', 'QrCode', 'createWalletConfig', 'PUBLIC_RPC_URLS', 'SESSION_COOKIE',
   'useLightWallet', 'useWalletModal', 'useWalletAccount', 'useWalletBalance', 'useWalletNetwork', 'useWalletTheme',
   'WALLETS', 'DEFAULT_WALLETS', 'resolveWallets', 'detectInjectedWallet', 'walletByRdns', 'orderInstalled',
-  'detectMobile', 'errorMessage', 'copyText', 'formatBalance', 'shortAddress', 'avatarStyle',
+  'detectInAppBrowser', 'detectMobile', 'externalBrowserLink', 'errorMessage', 'copyText', 'formatBalance', 'shortAddress', 'avatarStyle',
   'WALLET_ICONS', 'CHAIN_ICONS', 'LABELS',
 ]
 
@@ -109,6 +109,47 @@ section('deep links keep the full address, including ?ref=', ({ equal, ok }) => 
   const query = new URLSearchParams(appLink.split('?')[1])
   equal(Buffer.from(query.get('startPagePath'), 'base64').toString(), '/pages/browser/index', 'binance page')
   equal(Buffer.from(query.get('startPageQuery'), 'base64').toString(), `url=${url}&defaultChainId=56`, 'binance query')
+})
+
+section('browsers inside other apps, and the way out of each', ({ equal, ok }) => {
+  const url = 'https://app.example.com/join?ref=4#/plan'
+  const encoded = encodeURIComponent(url)
+  const android = 'Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36'
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'
+  const intent = `intent://app.example.com/join?ref=4#/plan#Intent;scheme=https;action=android.intent.action.VIEW;S.browser_fallback_url=${encoded};end`
+  const safari = 'x-safari-https://app.example.com/join?ref=4#/plan'
+  const line = 'https://app.example.com/join?ref=4&openExternalBrowser=1#/plan'
+  const kakao = `kakaotalk://web/openExternal?url=${encoded}`
+  const cases = [
+    ['LINE', 'Line/15.20.0/IAB', line, line],
+    ['KakaoTalk', 'KAKAOTALK/11.0', kakao, kakao],
+    ['Facebook', '[FBAN/FBIOS;FBAV/555.0;FB_IAB/FB4A]', intent, null],
+    ['Instagram', 'Instagram 417.0', intent, `instagram://extbrowser/?url=${encoded}`],
+    ['Threads', 'Barcelona 400.0', intent, `barcelona://extbrowser/?url=${encoded}`],
+    ['TikTok', 'musical_ly_40 BytedanceWebview/1', intent, safari],
+    ['X', 'Twitter for iPhone/12', intent, null],
+    ['Snapchat', 'Snapchat/13.0', intent, null],
+    ['WeChat', 'MicroMessenger/8.0', null, null],
+    ['LinkedIn', '[LinkedInApp]/9', intent, safari],
+    ['Telegram', 'Telegram/12', intent, safari],
+  ]
+  for (const [name, token, onAndroid, onIphone] of cases) {
+    for (const [system, base, want] of [['Android', android, onAndroid], ['iPhone', iphone, onIphone]]) {
+      equal(kit.detectInAppBrowser(`${base} ${token}`), 'known', `${name} on ${system}`)
+      equal(kit.externalBrowserLink(url, `${base} ${token}`), want, `${name} link on ${system}`)
+    }
+  }
+  equal(kit.detectInAppBrowser(android), 'unknown', 'other Android app')
+  equal(kit.detectInAppBrowser(iphone), 'unknown', 'other iPhone app')
+  equal(kit.externalBrowserLink(line, `${android} Line/15.20.0`), null, 'LINE stays inside after one try')
+  const browsers = {
+    Chrome: android.replace('; wv', '').replace('Version/4.0 ', ''),
+    Safari: iphone.replace('Mobile/15E148', 'Version/18.0 Mobile/15E148 Safari/604.1'),
+    'Chrome on iPhone': iphone.replace('Mobile/15E148', 'CriOS/143.0 Mobile/15E148 Safari/604.1'),
+    'Samsung Internet': android.replace('; wv', '').replace('Version/4.0', 'SamsungBrowser/28.0'),
+    'desktop Chrome': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36',
+  }
+  for (const [name, ua] of Object.entries(browsers)) ok(kit.detectInAppBrowser(ua) === null, `${name} is a normal browser`)
 })
 
 section('custom wallets', ({ equal, ok }) => {

@@ -19,7 +19,16 @@ export {
   walletByRdns,
   orderInstalled,
 } from './wallets'
-export { detectMobile, errorMessage, copyText, formatBalance, shortAddress, avatarStyle } from './utils'
+export {
+  detectInAppBrowser,
+  detectMobile,
+  externalBrowserLink,
+  errorMessage,
+  copyText,
+  formatBalance,
+  shortAddress,
+  avatarStyle,
+} from './utils'
 export { WALLET_ICONS, CHAIN_ICONS } from './icons/index'
 export { LABELS } from './labels'
 
@@ -27,6 +36,7 @@ export type { ConnectButtonProps, ConnectButtonCustomProps, ConnectButtonState }
 export type { WalletAccountState, WalletBalanceState, WalletNetworkState, WalletThemeState } from './hooks'
 export type { LightWalletLabels } from './labels'
 export type { QrCodeProps } from './QrCode'
+export type { InAppBrowser } from './utils'
 export type {
   BuiltInWalletId,
   ConnectInfo,

@@ -41,6 +41,12 @@ declare const LABELS: {
     copyLink: string;
     linkCopied: string;
     openWalletApp: string;
+    leaveTitle: string;
+    leaveText: string;
+    openBrowser: string;
+    leaveHelp: string;
+    leaveManually: string;
+    showWallets: string;
     getTitle: string;
     getText: string;
     noWalletFound: string;
